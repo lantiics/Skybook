@@ -31,7 +31,7 @@ test("Trying to log in with login disabled fails", async () => {
 describe("TOTP", async () => {
   test("Logging in with invalid OTP fails", async () => {
     expect(
-      loginUser(baseTOTPUser.name, baseTOTPUser.password, "123123"),
+      loginUser(baseTOTPUser.name, baseTOTPUser.password, false, "123123"),
     ).rejects.toThrow(UnauthorizedError);
   });
   test("Logging in with valid OTP succeeds", async () => {
@@ -39,6 +39,7 @@ describe("TOTP", async () => {
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
+        false,
         await generateOTP(baseTOTPUser.mfa.secret),
       ),
     ).resolves.toBeTypeOf("string");
@@ -54,6 +55,7 @@ describe("TOTP", async () => {
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
+        false,
         baseTOTPUser.mfa.codes![0],
       ),
     ).resolves.toBeString();
@@ -61,6 +63,7 @@ describe("TOTP", async () => {
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
+        false,
         baseTOTPUser.mfa.codes![1],
       ),
     ).resolves.toBeString();
@@ -74,7 +77,7 @@ const hashedInvitation = (token: string) => {
 };
 describe("Signup with invitations enabled", async () => {
   await WRITER`UPDATE service_settings SET value=true WHERE name='signup_requires_invitation'`;
-  const code = await newInvitation(ctx.authorized.identifier!);
+  const code = await newInvitation(ctx.authorized.user!.identifier);
 
   test("Signing up with invitation required and no invitation code specified is rejected", async () => {
     expect(
@@ -87,6 +90,7 @@ describe("Signup with invitations enabled", async () => {
         harnessedUser(),
         crypto.randomUUID(),
         crypto.randomUUID(),
+        false,
         code,
       ),
     ).resolves.toBeString();
@@ -101,6 +105,7 @@ describe("Signup with invitations enabled", async () => {
         harnessedUser(),
         crypto.randomUUID(),
         crypto.randomUUID(),
+        false,
         code,
       ),
     ).rejects.toThrow(UnauthorizedError);

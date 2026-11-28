@@ -18,6 +18,7 @@ export const userIdentifier = async (user: User["name"]): Promise<string> => {
 };
 export const createSession = async (
   name: User["name"],
+  remember: boolean,
   DB = WRITER,
 ): Promise<string> => {
   const token = await generateSessionKey();
@@ -28,8 +29,7 @@ export const createSession = async (
     .update(token)
     .digest("base64");
 
-  await DB`INSERT INTO sessions (token, user_name, user_identifier, expires_at) VALUES (${tokenHash}, ${name}, ${await userIdentifier(name)}, (NOW() + make_interval(days => ${config.sessions.expiry_days})))`;
-
+  await DB`INSERT INTO sessions (token, user_name, user_identifier, expires_at) VALUES (${tokenHash}, ${name}, ${await userIdentifier(name)}, (NOW() + make_interval(days => ${!remember ? config.sessions.expiry_days : 90})))`;
   return token;
 };
 

@@ -5,7 +5,7 @@ import { hashIp } from "@/domain/ip";
 
 import { setupTwoFactor } from "root/src/domain/auth";
 import { enableUserMfa, initUserMfa } from "root/src/domain/users";
-import { RequestContext } from "root/src/types/context";
+import { RequestContext, User } from "root/src/types/context";
 
 export const harnessedUser = () => {
   return `harness-${crypto.randomUUID().slice(0, 8)}`;
@@ -28,7 +28,7 @@ const createUser = async (
     return user;
   });
 
-  const token = await createSession(name, DB);
+  const token = await createSession(name, false, DB);
   return { token, user, identifier };
 };
 export const generateUser = async () => {
@@ -70,18 +70,23 @@ const baseCtx = {
   elevated: false,
   authenticated: false,
 };
-const userCtx = { name: baseUser.name, identifier: baseUser.identifier };
+const userCtx: RequestContext["user"] = {
+  name: baseUser.name,
+  identifier: baseUser.identifier,
+  mfaEnabled: false,
+  can_create_invitations: true,
+};
 export let ctx: Record<string, RequestContext> = {
-  anonymous: { ...baseCtx, ip: `${baseUser.ip}-anonIP` },
+  anonymous: { ...baseCtx, ip: `${baseUser.ip}-anonIP`, authenticated: false },
   authorized: {
     ...baseCtx,
-    ...userCtx,
+    user: userCtx,
     ip: `${baseUser.ip}-authorizedIP`,
     authenticated: true,
   },
   elevated: {
     ...baseCtx,
-    ...userCtx,
+    user: userCtx,
     elevated: true,
     ip: `${baseUser.ip}-elevatedIP`,
     authenticated: true,

@@ -71,6 +71,7 @@ export const createUser = async (
   name: string,
   password: string,
   ip: string,
+  remember: boolean = false,
   invite?: string,
   DB = WRITER,
 ): Promise<string> => {
@@ -100,7 +101,7 @@ export const createUser = async (
     return user;
   });
 
-  const token = await createSession(name, DB);
+  const token = await createSession(name, remember, DB);
   return token;
 };
 
@@ -124,6 +125,7 @@ export const userPasswordIsValid = async (
 export const loginUser = async (
   name: User["name"],
   password: string,
+  remember: boolean = false,
   mfaCredential?: string,
 ): Promise<string> => {
   if (!(await loginEnabled())) {
@@ -195,7 +197,7 @@ export const loginUser = async (
   if (await userIsPendingDeletion(identifier))
     await cancelUserDeletion(identifier);
 
-  return await createSession(name);
+  return await createSession(name, remember);
 };
 
 export const userTotpData = async (

@@ -29,6 +29,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
       req.body.username,
       req.body.password,
       req.ip,
+      req.body.remember,
       req.body?.invitation,
     );
     res.cookie("session", sessionKey, {
@@ -60,6 +61,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     const sessionKey = await loginUser(
       req.body.username,
       req.body.password,
+      req.body.remember,
       req.body.otp ?? undefined,
     );
     res.cookie("session", sessionKey, {

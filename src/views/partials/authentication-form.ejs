@@ -11,6 +11,10 @@
     <input type="text" name="otp" placeholder="2fa/recovery code, if applicable. 2fa in format 123456" />
 
     <%  } %>
+    <div style="display:flex;">
+    <label for="remembersession">stay logged in?</label>
+    <input id="remembersession" type="checkbox" name="remember">
+  </div>
     
       <% if (captcha.enabled) {%><% if (captcha.implementation==='cloudflare') {%> <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script><%}%> <script>
       const appendWidget = () => {
