@@ -3,6 +3,7 @@ import { authenticateUser } from "../domain/users";
 import { UnauthorizedError } from "../errors";
 import { config } from "../config";
 import { ipSource } from "../domain/ip";
+import { BaseRequestContext } from "../types/context";
 const assertIpIsBlocked = async (ip: string): Promise<void> => {
   if (
     config.ip_blocking.proxy_addresses_blocked ||
@@ -56,12 +57,20 @@ export const authenticate = async (
     }
   }
 
-  req.ctx = {
-    ...req.ctx,
-    user: user,
-    authenticated: !!user,
-    ip: req.ip!,
-  };
+  if (user) {
+    req.ctx = {
+      ...(req.ctx as BaseRequestContext),
+      user,
+      authenticated: true,
+      ip: req.ip!,
+    };
+  } else {
+    req.ctx = {
+      ...(req.ctx as BaseRequestContext),
+      authenticated: false,
+      ip: req.ip!,
+    };
+  }
   res.locals.skybook = config.skybook;
 
   let elevated = false;

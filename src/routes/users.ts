@@ -136,7 +136,7 @@ router.post(
         throw new UnauthorizedError(
           "Authentication is required for invitation creation",
         );
-      const invitation = await newInvitation(req.ctx.user!.identifier);
+      const invitation = await newInvitation(req.ctx.user.identifier);
       return res.status(201).send(invitation);
     } catch (e) {
       return res.sendStatus(errorStatus(e, false));

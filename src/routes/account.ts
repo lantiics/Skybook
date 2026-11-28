@@ -26,9 +26,9 @@ router.post("/delete", async (req: Request, res: Response) => {
     const { password } = req.body;
     if (!password)
       throw new BadRequestError("Required credentials not specified");
-    if (!(await userPasswordIsValid(req.ctx.user!.identifier, password)))
+    if (!(await userPasswordIsValid(req.ctx.user.identifier, password)))
       throw new UnauthorizedError("Provided password is incorrect");
-    await deleteUser(req.ctx.user!.identifier);
+    await deleteUser(req.ctx.user.identifier);
     res.clearCookie("session", {
       domain: config.skybook.domain,
     });
@@ -49,7 +49,7 @@ router.post("/delete", async (req: Request, res: Response) => {
 
 router.post("/enable-totp", async (req: Request, res: Response) => {
   try {
-    if (!req.ctx.authenticated || !req.ctx.user) {
+    if (!req.ctx.authenticated) {
       throw new ForbiddenError(
         "Attempted to enable TOTP as an unauthenticated user",
       );
@@ -72,7 +72,7 @@ router.post("/enable-totp", async (req: Request, res: Response) => {
       ))
     )
       throw new UnauthorizedError("Incorrect one time password supplied");
-    await enableUserMfa(req.ctx.user!.identifier);
+    await enableUserMfa(req.ctx.user.identifier);
     res.clearCookie("session", {
       domain: config.skybook.domain,
     });
@@ -96,9 +96,9 @@ router.post("/disable-totp", async (req: Request, res: Response) => {
     const { password } = req.body;
     if (!password)
       throw new UnauthorizedError("Required credentials not provided");
-    if (!(await userPasswordIsValid(req.ctx.user!.identifier, password)))
+    if (!(await userPasswordIsValid(req.ctx.user.identifier, password)))
       throw new UnauthorizedError("Provided credentials are not valid");
-    await disableUserMfa(req.ctx.user!.identifier);
+    await disableUserMfa(req.ctx.user.identifier);
     return res.status(204).redirect("/account#pup:" + btoa("2FA Disabled"));
   } catch (e) {
     return res.sendStatus(errorStatus(e, false));
