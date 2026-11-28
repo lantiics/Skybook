@@ -128,7 +128,6 @@ router.post(
         req.ctx.user.identifier,
       );
       return res.redirect(
-        200,
         "/account#pup:" + btoa("Successfully logged out all other sessions"),
       );
     } catch (e) {
