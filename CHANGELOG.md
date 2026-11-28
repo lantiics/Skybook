@@ -1,3 +1,8 @@
+## [1.1.1] - 2026-11-28
+
+### <!-- 1 -->🐛 Bug Fixes
+
+- Popup redirection not working 
 ## [1.1.0] - 2026-11-28
 
 ### <!-- 0 -->🚀 Features
@@ -12,6 +17,7 @@
 ### <!-- 7 -->⚙️ Miscellaneous Tasks
 
 - Update dependencies 
+- V1.1.0 
 ## [1.0.6] - 2026-11-14
 
 ### <!-- 1 -->🐛 Bug Fixes
