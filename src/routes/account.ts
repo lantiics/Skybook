@@ -15,6 +15,7 @@ import {
 import { verifyTotp } from "../domain/auth";
 import { decryptedSecret } from "../domain/encryption";
 import { config } from "../config";
+import { revokeOtherSessions } from "../domain/sessions";
 
 const router = require("express").Router();
 router.post("/delete", async (req: Request, res: Response) => {
@@ -104,5 +105,36 @@ router.post("/disable-totp", async (req: Request, res: Response) => {
     return res.sendStatus(errorStatus(e, false));
   }
 });
+
+router.post(
+  "/invalidate-other-sessions",
+  async (req: Request, res: Response) => {
+    try {
+      if (!req.ctx.authenticated) {
+        throw new UnauthorizedError(
+          "Must be authenticated to invalidate other sessions",
+        );
+      }
+      const { password } = req.body;
+      if (
+        !password ||
+        !(await userPasswordIsValid(req.ctx.user.identifier, password))
+      )
+        throw new UnauthorizedError(
+          "Invalid credentials provided for session invalidation",
+        );
+      await revokeOtherSessions(
+        req.signedCookies.session,
+        req.ctx.user.identifier,
+      );
+      return res.redirect(
+        200,
+        "/account#pup:" + btoa("Successfully logged out all other sessions"),
+      );
+    } catch (e) {
+      return res.sendStatus(errorStatus(e, false));
+    }
+  },
+);
 
 export const account = router;

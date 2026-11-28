@@ -1,0 +1,16 @@
+<div class="fs-popup-container">
+  <div class="fs-popup visible">
+    <h1><%=popupHeader%></h1>
+  <br />
+
+  <p style="font-weight: bold;">Input your password:</p>
+  <form action="/api/<%=confAction%>" method="POST">
+    <fieldset>
+      <% if (pwconfOTP) {%> <input type="text" required name="otp" minlength="6" maxlength="6" pattern="[0-9]+" placeholder="otp"><%}%>
+      <input type="password" required name="password" minlength="8" placeholder="password">
+      <input type="submit" name="submit">
+      </fieldset>
+      </form>
+    <h4><%=desc%></h4>
+    </div>
+  </div>

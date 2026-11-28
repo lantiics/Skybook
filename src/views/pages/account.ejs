@@ -28,6 +28,9 @@
   <h3>change password</h3>
   <%-include('../partials/account/change-password')%>
 </div>
+<div>
+  <%-include('../partials/account/sessions')%>
+</div>
 
 
 <div style="margin-block: 1.5rem;margin-top: 3rem;">
@@ -50,4 +53,13 @@
   const deleteFSPopup = () => {
     document.querySelector(".fs-popup-container").remove()
   }
+</script>
+
+<script>
+  const loadMod = async (url) => {
+    document.body.insertAdjacentHTML(
+      "beforebegin",
+      await (await fetch(url)).text(),
+    );
+  };
 </script>

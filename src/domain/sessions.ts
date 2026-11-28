@@ -56,6 +56,17 @@ export const revokeSession = async (token: Session["token"]): Promise<void> => {
     .digest("base64");
   const r = await WRITER`DELETE FROM sessions WHERE token = ${token}`;
 };
+
+export const revokeOtherSessions = async (
+  token: Session["token"],
+  uuid: Session["user_identifier"],
+): Promise<void> => {
+  token = new Bun.CryptoHasher("sha256", process.env.SESSION_HASH_SECRET)
+    .update(token)
+    .digest("base64");
+  await WRITER`DELETE FROM sessions WHERE user_identifier = ${uuid} AND token != ${token}`;
+};
+
 export const revokeAllSessions = async (
   identifier: User["identifier"],
   DB: any = WRITER,

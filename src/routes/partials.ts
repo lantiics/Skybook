@@ -1,8 +1,34 @@
 import { Request, Response, Router } from "express";
 import { setupTwoFactor } from "../domain/auth";
 import { initUserMfa, regenerateRecoveryCodes } from "../domain/users";
-import { errorStatus } from "../errors";
+import { errorStatus, NotFoundError, UnauthorizedError } from "../errors";
 const router = Router();
+
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    if (!req.ctx.authenticated)
+      throw new UnauthorizedError(
+        "Unable to access partial without authentication",
+      );
+    let partial;
+    switch (req.query.t) {
+      case "invsess": {
+        res.locals.popupHeader = "Password confirmation";
+        res.locals.desc = "This will log out all other sessions";
+        res.locals.pwconfOTP = false;
+        res.locals.confAction = "account/invalidate-other-sessions";
+        partial = "pwconf";
+        break;
+      }
+
+      default:
+        throw new NotFoundError("Invalid partial");
+    }
+    return res.render("partials/account/" + partial);
+  } catch (e) {
+    return res.sendStatus(errorStatus(e, false));
+  }
+});
 
 router.get("/enable-2fa", async (req: Request, res: Response) => {
   if (!req.ctx.user || req.ctx.user.mfaEnabled) {
