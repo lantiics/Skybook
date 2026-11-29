@@ -1,8 +1,17 @@
+## [1.1.2] - 2026-11-29
+
+### <!-- 1 -->🐛 Bug Fixes
+
+- All cookies being set as session cookies; cookies set without remembering are not session cookies 
 ## [1.1.1] - 2026-11-28
 
 ### <!-- 1 -->🐛 Bug Fixes
 
 - Popup redirection not working 
+
+### <!-- 7 -->⚙️ Miscellaneous Tasks
+
+- V1.1.1 
 ## [1.1.0] - 2026-11-28
 
 ### <!-- 0 -->🚀 Features
