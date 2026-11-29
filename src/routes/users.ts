@@ -36,6 +36,9 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
       signed: true,
       httpOnly: true,
       secure: config.is_production,
+      ...(req.body.remember
+        ? { maxAge: config.sessions.expiry_days * 24 * 60 * 60 * 1000 }
+        : {}),
       sameSite: "strict",
       domain: config.skybook.domain,
     });
@@ -68,6 +71,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       signed: true,
       httpOnly: true,
       secure: config.is_production,
+      ...(req.body.remember
+        ? { maxAge: config.sessions.expiry_days * 24 * 60 * 60 * 1000 }
+        : {}),
       sameSite: "strict",
       domain: config.skybook.domain,
     });

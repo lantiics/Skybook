@@ -29,7 +29,7 @@ export const createSession = async (
     .update(token)
     .digest("base64");
 
-  await DB`INSERT INTO sessions (token, user_name, user_identifier, expires_at) VALUES (${tokenHash}, ${name}, ${await userIdentifier(name)}, (NOW() + make_interval(days => ${!remember ? config.sessions.expiry_days : 90})))`;
+  await DB`INSERT INTO sessions (token, user_name, user_identifier, expires_at) VALUES (${tokenHash}, ${name}, ${await userIdentifier(name)}, (NOW() + make_interval(days => ${!remember ? 1 : config.sessions.expiry_days})))`;
   return token;
 };
 
