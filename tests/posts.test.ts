@@ -39,7 +39,7 @@ describe("Post logic without valid credentials", () => {
   test("Trying to delete a post with invalid credentials fails", async () => {
     const identifier = (await createAnonymousPost()).row.identifier;
 
-    expect(
+    await expect(
       deletePost(ctx.anonymous as RequestContext, identifier),
     ).rejects.toThrow(ForbiddenError);
   });
@@ -47,7 +47,7 @@ describe("Post logic without valid credentials", () => {
   test("Trying to alter a post with invalid credentials fails", async () => {
     const identifier = (await createAnonymousPost()).row.identifier;
 
-    expect(
+    await expect(
       editPost(ctx.anonymous as RequestContext, identifier, {
         content: "meow",
       }),
@@ -55,7 +55,7 @@ describe("Post logic without valid credentials", () => {
   });
 
   test("Trying to get posts on an invisible instance without an elevated context fails", async () => {
-    expect(
+    await expect(
       withVisibilityDisabled(async () => await getPosts(ctx.anonymous, 0)),
     ).rejects.toThrow(UnauthorizedError);
   });
@@ -63,13 +63,13 @@ describe("Post logic without valid credentials", () => {
   test("Trying to flag a post which cannot be flagged without elevated context fails", async () => {
     const identifier = (await createElevatedPost()).row.identifier; // Elevated posts are always unflaggable, so we can simply use one of them
 
-    expect(flagPost(ctx.anonymous, identifier)).rejects.toThrow(
+    await expect(flagPost(ctx.anonymous, identifier)).rejects.toThrow(
       UnauthorizedError,
     );
   });
 
   test("Trying to post to an instance with submission disabled fails", async () => {
-    expect(
+    await expect(
       withSubmissionDisabled(async () => await createAnonymousPost()),
     ).rejects.toThrow(UnauthorizedError);
   });
@@ -80,13 +80,13 @@ describe("Post logic with valid token", () => {
     const { row, token } = await createAnonymousPost();
     const identifier = row.identifier;
     const tokenCtx = { ...ctx.anonymous, token };
-    expect(deletePost(tokenCtx, identifier)).resolves.toBeUndefined();
+    await expect(deletePost(tokenCtx, identifier)).resolves.toBeUndefined();
   });
   test("Trying to alter a post with a valid token succeeds", async () => {
     const { row, token } = await createAnonymousPost();
     const identifier = row.identifier;
     const tokenCtx = { ...ctx.anonymous, token };
-    expect(
+    await expect(
       editPost(tokenCtx, identifier, { content: "hello" }),
     ).resolves.toBeUndefined();
   });
@@ -96,12 +96,12 @@ describe("Post logic with elevated context", () => {
   test("Trying to flag a post which cannot be flagged with elevated context fails", async () => {
     const identifier = (await createElevatedPost()).row.identifier; // Elevated posts are always unflaggable, so we can simply use one of them
 
-    expect(flagPost(ctx.elevated, identifier)).rejects.toThrow(
+    await expect(flagPost(ctx.elevated, identifier)).rejects.toThrow(
       UnauthorizedError,
     );
   });
   test("Trying to post to an instance with submission disabled as an elevated user succeeds", async () => {
-    expect(
+    await expect(
       withSubmissionDisabled(async () => await createElevatedPost()),
     ).resolves.toBeDefined();
   });
@@ -109,7 +109,7 @@ describe("Post logic with elevated context", () => {
   test("Trying to delete any post as an elevated user succeeds", async () => {
     const identifier = (await createAnonymousPost()).row.identifier;
 
-    expect(
+    await expect(
       deletePost(ctx.elevated as RequestContext, identifier),
     ).resolves.toBeUndefined();
   });
@@ -117,7 +117,7 @@ describe("Post logic with elevated context", () => {
   test("Trying to alter any post as an elevated user succeeds", async () => {
     const identifier = (await createAnonymousPost()).row.identifier;
 
-    expect(
+    await expect(
       editPost(ctx.elevated as RequestContext, identifier, {
         content: "meow",
       }),
@@ -163,7 +163,7 @@ test("Editing a post (removing a required field without a replacement) is reject
     requiredFieldEditClear: "test",
   });
   const c = { ...ctx.anonymous, token: post.token };
-  expect(
+  await expect(
     editPost(c, post.row.identifier, { requiredFieldEditClear: "" }),
   ).rejects.toThrow(BadRequestError);
   await deleteField(ctx.anonymous.instance, "requiredFieldEditClear");

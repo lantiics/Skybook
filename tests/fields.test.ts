@@ -34,11 +34,11 @@ test("Deleting a field removes applicable extra keys from posts", async () => {
 });
 
 test("Submitting a post with a non-existent field name does not suceed", async () => {
-  expect(
+  await expect(
     createPost(ctx.anonymous, { content: "test", nonExistentField: "test" }),
   ).rejects.toThrow(BadRequestError);
 
-  expect(
+  await expect(
     createPost(ctx.elevated, { content: "test", nonExistentField: "test" }),
   ).rejects.toThrow(BadRequestError);
 });

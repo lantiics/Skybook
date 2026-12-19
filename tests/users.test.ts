@@ -8,7 +8,7 @@ import { WRITER } from "root/src/db";
 import { newInvitation } from "root/src/domain/invitations";
 
 test("Trying to sign up with signup disabled fails", async () => {
-  expect(
+  await expect(
     withSignupDisabled(
       async () =>
         await createUser(
@@ -21,7 +21,7 @@ test("Trying to sign up with signup disabled fails", async () => {
 });
 
 test("Trying to log in with login disabled fails", async () => {
-  expect(
+  await expect(
     withLoginDisabled(
       async () => await loginUser(baseUser.name, baseUser.password),
     ),
@@ -30,12 +30,12 @@ test("Trying to log in with login disabled fails", async () => {
 
 describe("TOTP", async () => {
   test("Logging in with invalid OTP fails", async () => {
-    expect(
+    await expect(
       loginUser(baseTOTPUser.name, baseTOTPUser.password, false, "123123"),
     ).rejects.toThrow(UnauthorizedError);
   });
   test("Logging in with valid OTP succeeds", async () => {
-    expect(
+    await expect(
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
@@ -51,7 +51,7 @@ describe("TOTP", async () => {
         baseTOTPUser.password,
       );
     });
-    expect(
+    await expect(
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
@@ -59,7 +59,7 @@ describe("TOTP", async () => {
         baseTOTPUser.mfa.codes![0],
       ),
     ).resolves.toBeString();
-    expect(
+    await expect(
       loginUser(
         baseTOTPUser.name,
         baseTOTPUser.password,
@@ -80,12 +80,12 @@ describe("Signup with invitations enabled", async () => {
   const code = await newInvitation(ctx.authorized.user!.identifier);
 
   test("Signing up with invitation required and no invitation code specified is rejected", async () => {
-    expect(
+    await expect(
       createUser(harnessedUser(), crypto.randomUUID(), crypto.randomUUID()),
     ).rejects.toThrow(UnauthorizedError);
   });
   test("Signing up with a valid invitation code succeeds and increments invitation uses count", async () => {
-    expect(
+    await expect(
       createUser(
         harnessedUser(),
         crypto.randomUUID(),
@@ -100,7 +100,7 @@ describe("Signup with invitations enabled", async () => {
   });
   test("Signing up with invitations at use limit rejects", async () => {
     await WRITER`UPDATE invitations SET uses=3 WHERE token=${hashedInvitation(code)}`;
-    expect(
+    await expect(
       createUser(
         harnessedUser(),
         crypto.randomUUID(),

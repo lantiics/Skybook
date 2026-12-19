@@ -14,7 +14,7 @@ variables:
   TOTP_SECRET_KEY: "9723d32e9341ac84b3af6599970236a36ab5f3562fcb81b1fd0f9b747e52a05c"
 
 test:
-  image: oven/bun:1.4
+  image: oven/bun:1.5
   services:
     - name: postgres:18
       alias: postgres
