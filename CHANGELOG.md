@@ -1,8 +1,17 @@
+## [1.1.3] - 2026-12-19
+
+### <!-- 7 -->⚙️ Miscellaneous Tasks
+
+- Update dependencies; update bun to v1.5.0 
 ## [1.1.2] - 2026-11-29
 
 ### <!-- 1 -->🐛 Bug Fixes
 
 - All cookies being set as session cookies; cookies set without remembering are not session cookies 
+
+### <!-- 7 -->⚙️ Miscellaneous Tasks
+
+- V1.1.2 
 ## [1.1.1] - 2026-11-28
 
 ### <!-- 1 -->🐛 Bug Fixes
